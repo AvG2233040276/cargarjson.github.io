@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+</head>
+
+<body>
+    <h1>Cargar un archivo</h1>
+    <input type="file" id="archivo" accept=".json">
+    <button id="mostrar" type="button">Ver</button>
+    <h2>Contenido:</h2>
+    <pre id="contenido">Aun no hay nada.</pre>
+
+
+    <br><br>
+
+    <table id="table" align="center" border="1px"></table>
+    <script>
+        const input = document.getElementById('archivo');
+        const contenido = document.getElementById('contenido');
+        document.getElementById('mostrar').addEventListener('click', async () => {
+            const f = input.files?.[0];
+            if (!f) { contenido.textContent = 'Elige un archivo'; return; }
+            const text = await f.text();
+            contenido.textContent = text;
+
+            const datos = JSON.parse(text);
+            mostrarTabla(datos);
+        });
+        //funcion para mostrar la tabla, aqui use un ciclo for para que crea la tabla del json
+        function mostrarTabla(list) {
+            let cols = [];
+            for (let i = 0; i < list.length; i++) {
+                for (let k in list[i]) {
+                    if (cols.indexOf(k) === -1) {
+                        cols.push(k);
+                    }
+                }
+            }
+            // aqui hice que se crearan las filas y columnas de la tabla de manera dinamica
+            let table = document.createElement("table");
+            let tr = table.insertRow(-1);
+            //agregar los encabezados
+            for (let i = 0; i < cols.length; i++) {
+                //el th lo use para los encabezados
+                //el createElement crea un elemento
+                let theader = document.createElement("th");
+                //luego le agrega el valor del json
+                theader.innerHTML = cols[i];
+                tr.appendChild(theader);
+            }
+            //hice que el list.length le agrega los datos
+            for (let i = 0; i < list.length; i++) {
+                //el trow hace que se creen las filas para cada nuevo objeto
+                let trow = table.insertRow(-1);
+                //este ciclo es para que se creen las columnas y se le agreguen los datos
+                for (let j = 0; j < cols.length; j++) {
+                    let cell = trow.insertCell(-1);
+                    cell.innerHTML = list[i][cols[j]];
+                }
+            }
+
+            let el = document.getElementById("table");
+            el.innerHTML = "Tabla de datos";
+            //ya por ultimo hice que se reflejara la tabla en mi html
+            el.appendChild(table);
+        }
+    </script>
+</body>
+
+</html>
